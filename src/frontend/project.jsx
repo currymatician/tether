@@ -106,7 +106,7 @@ function App() {
               { key: 'flag', content: suspectKeys.has(r.key) ? <Lozenge appearance="moved">Suspect</Lozenge> : <Text> </Text> },
             ],
           }))}
-          emptyView={c.total ? 'Nothing matches this filter' : `No issues of type ${v.settings.requirementTypes.join(' or ')} in this project yet. Change the types in the settings below.`}
+          emptyView={<Text>{c.total ? 'Nothing matches this filter.' : `No issues of type ${v.settings.requirementTypes.join(' or ')} in this project yet. Change the types in the settings below.`}</Text>}
           rowsPerPage={25}
         />
         {c.orphanTests.length > 0 && <Text size="small">Tests without a requirement: {c.orphanTests.map((t) => t.key).join(', ')}</Text>}

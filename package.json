@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test --experimental-test-module-mocks test/*.test.js",
     "lint": "forge lint"
   },
   "dependencies": {

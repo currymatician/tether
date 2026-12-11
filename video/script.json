@@ -1,0 +1,42 @@
+[
+ {
+  "id": "01-problem",
+  "shot": "Requirement BRK-1 in Jira",
+  "say": "In automotive, medical devices and aerospace, every requirement has to trace to the tests that verify it. Teams already link them in Jira. But when someone tightens a requirement from five hundred to two hundred milliseconds, the bench test that checked the old number still shows green, and nobody is told. Tether fixes that."
+ },
+ {
+  "id": "02-links",
+  "shot": "Traceability panel, all up to date",
+  "say": "Here's a braking requirement, linked to its bench test and its design. Tether's traceability panel lists every link and whether it's up to date."
+ },
+ {
+  "id": "03-change",
+  "shot": "Edit requirement, Tether comment",
+  "say": "Now the requirement changes: braking must start within two hundred milliseconds, and the warning must also be visual. Tether compares the old and new text and posts one comment: what changed, numbers first, and which linked issues are now suspect, mentioning their owners."
+ },
+ {
+  "id": "04-suspect",
+  "shot": "Suspect link on the test, reviewed",
+  "say": "On the test, the link is flagged suspect, with the exact change. The test engineer updates the test, then marks the link reviewed. Status changes, new assignees and bold text never trigger this. Only the words do."
+ },
+ {
+  "id": "05-matrix",
+  "shot": "Project page trace matrix",
+  "say": "The project page is the trace matrix: how many requirements have a test, which have none, which tests verify nothing, and every suspect link at the top, ready for the release review."
+ },
+ {
+  "id": "06-rovo",
+  "shot": "Rovo chat with the Tether agent",
+  "say": "The Tether Rovo agent answers the release questions. Which links are suspect? Which requirements have no test? And if I change this requirement, what has to be re-verified?"
+ },
+ {
+  "id": "07-mcp",
+  "shot": "MCP and skill card",
+  "say": "The same five tools run as a Forge MCP server. With Tether's open-source agent skill, a coding agent like Claude Code checks the trace before it touches code that implements a requirement, and tells you which tests your change makes suspect."
+ },
+ {
+  "id": "08-how",
+  "shot": "Architecture slide",
+  "say": "Tether is built entirely on Forge: an issue panel, a project page, triggers on issue updates and new links, and five actions shared by the Rovo agent and the MCP server. Each link stores two version numbers, the change summary is deterministic, issues are read as the current user, and nothing leaves Atlassian. Tether: know when your trace goes stale."
+ }
+]

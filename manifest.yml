@@ -1,0 +1,171 @@
+modules:
+  jira:issuePanel:
+    - key: tether-panel
+      resource: issue
+      resolver:
+        function: resolver
+      render: native
+      title: Traceability
+      icon: resource:assets;tether.svg
+
+  jira:projectPage:
+    - key: tether-project
+      resource: project
+      resolver:
+        function: resolver
+      render: native
+      title: Traceability
+      icon: resource:assets;tether.svg
+
+  trigger:
+    - key: tether-on-update
+      function: on-updated
+      events:
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+    - key: tether-on-link
+      function: on-link
+      events:
+        - avi:jira:created:issuelink
+
+  rovo:agent:
+    - key: tether-agent
+      name: Tether
+      description: Requirements traceability for Jira. Finds suspect links after a requirement changes,
+        coverage gaps, and what must be re-verified before a release.
+      icon: resource:assets;tether.svg
+      prompt: resource:prompts;agent.md
+      conversationStarters:
+        - Which trace links are suspect in this project?
+        - What changed in this requirement, and which tests does it affect?
+        - Which requirements have no test?
+        - If I change this requirement, what has to be re-verified?
+      actions:
+        - get-trace
+        - impact-of-change
+        - list-suspect-links
+        - find-coverage-gaps
+        - mark-link-reviewed
+
+  rovo:mcp:
+    - key: tether-mcp
+      name: Tether traceability
+      tools:
+        - get-trace
+        - impact-of-change
+        - list-suspect-links
+        - find-coverage-gaps
+        - mark-link-reviewed
+
+  action:
+    - key: get-trace
+      name: Get trace
+      function: get-trace-fn
+      actionVerb: GET
+      description: Get the requirements trace of a Jira issue - linked requirements, designs and tests, which
+        links are suspect because one side's text changed since the last review, and exactly what changed.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example BRK-12.
+    - key: impact-of-change
+      name: Impact of change
+      function: impact-fn
+      actionVerb: GET
+      description: List every issue reachable from a Jira issue over trace links (up to 4 hops) - what must be
+        re-verified if this requirement, design or test changes.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key that changes or will change, for example BRK-12.
+        depth:
+          title: Depth
+          type: string
+          required: false
+          description: How many link hops to follow, 1 to 4. Default 3.
+    - key: list-suspect-links
+      name: List suspect links
+      function: suspect-fn
+      actionVerb: GET
+      description: List the suspect trace links in a Jira project - links where a requirement, design or test
+        changed after the link was last reviewed - with what changed.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example BRK.
+    - key: find-coverage-gaps
+      name: Find coverage gaps
+      function: gaps-fn
+      actionVerb: GET
+      description: Find requirements without a linked test and tests without a linked requirement in a Jira
+        project, plus the count of suspect links.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example BRK.
+    - key: mark-link-reviewed
+      name: Mark link reviewed
+      function: review-fn
+      actionVerb: UPDATE
+      description: Mark the trace link between two Jira issues as reviewed after checking that the linked work
+        still matches the changed text. Clears the suspect flag.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: One end of the link, for example BRK-12.
+        linkedIssueKey:
+          title: Linked issue key
+          type: string
+          required: true
+          description: The other end of the link, for example BRK-31.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-updated
+      handler: index.onIssueUpdated
+    - key: on-link
+      handler: index.onLinkCreated
+    - key: get-trace-fn
+      handler: index.getTrace
+    - key: impact-fn
+      handler: index.impactOfChange
+    - key: suspect-fn
+      handler: index.listSuspectLinks
+    - key: gaps-fn
+      handler: index.findCoverageGaps
+    - key: review-fn
+      handler: index.markLinkReviewed
+
+resources:
+  - key: issue
+    path: src/frontend/issue.jsx
+  - key: project
+    path: src/frontend/project.jsx
+  - key: assets
+    path: static
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs22.x

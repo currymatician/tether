@@ -32,8 +32,9 @@ modules:
   rovo:agent:
     - key: tether-agent
       name: Tether
-      description: Requirements traceability for Jira. Finds suspect links after a requirement changes,
-        coverage gaps, and what must be re-verified before a release.
+      description: Requirements traceability for Jira. Finds suspect links after a
+        requirement changes, coverage gaps, and what must be re-verified before
+        a release.
       icon: resource:assets;tether.svg
       prompt: resource:prompts;agent.md
       conversationStarters:
@@ -63,8 +64,9 @@ modules:
       name: Get trace
       function: get-trace-fn
       actionVerb: GET
-      description: Get the requirements trace of a Jira issue - linked requirements, designs and tests, which
-        links are suspect because one side's text changed since the last review, and exactly what changed.
+      description: Get the requirements trace of a Jira issue - linked requirements,
+        designs and tests, which links are suspect because one side's text
+        changed since the last review, and exactly what changed.
       inputs:
         issueKey:
           title: Issue key
@@ -75,8 +77,9 @@ modules:
       name: Impact of change
       function: impact-fn
       actionVerb: GET
-      description: List every issue reachable from a Jira issue over trace links (up to 4 hops) - what must be
-        re-verified if this requirement, design or test changes.
+      description: List every issue reachable from a Jira issue over trace links (up
+        to 4 hops) - what must be re-verified if this requirement, design or
+        test changes.
       inputs:
         issueKey:
           title: Issue key
@@ -92,8 +95,9 @@ modules:
       name: List suspect links
       function: suspect-fn
       actionVerb: GET
-      description: List the suspect trace links in a Jira project - links where a requirement, design or test
-        changed after the link was last reviewed - with what changed.
+      description: List the suspect trace links in a Jira project - links where a
+        requirement, design or test changed after the link was last reviewed -
+        with what changed.
       inputs:
         projectKey:
           title: Project key
@@ -104,8 +108,8 @@ modules:
       name: Find coverage gaps
       function: gaps-fn
       actionVerb: GET
-      description: Find requirements without a linked test and tests without a linked requirement in a Jira
-        project, plus the count of suspect links.
+      description: Find requirements without a linked test and tests without a linked
+        requirement in a Jira project, plus the count of suspect links.
       inputs:
         projectKey:
           title: Project key
@@ -116,8 +120,9 @@ modules:
       name: Mark link reviewed
       function: review-fn
       actionVerb: UPDATE
-      description: Mark the trace link between two Jira issues as reviewed after checking that the linked work
-        still matches the changed text. Clears the suspect flag.
+      description: Mark the trace link between two Jira issues as reviewed after
+        checking that the linked work still matches the changed text. Clears the
+        suspect flag.
       inputs:
         issueKey:
           title: Issue key
@@ -166,6 +171,6 @@ permissions:
     - storage:app
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  id: ari:cloud:ecosystem::app/74593019-7741-4016-9774-018c94970a1a
   runtime:
     name: nodejs22.x

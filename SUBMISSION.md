@@ -12,6 +12,13 @@
 **Thumbnail:** marketplace/devpost-thumbnail-3x2.png
 **Marketplace listing:** https://marketplace.atlassian.com/apps/1094035967 (free; submitted 2026-12-16, pending Atlassian approval)
 
+**Form answers (paste as-is):**
+- *Project start date:* 2026-12-11 (new app, built entirely during the submission period)
+- *Why this category:* Tether is for regulated, safety-critical engineering (automotive ISO 26262, medical IEC 62304, avionics DO-178C), where every requirement must trace to current tests.
+- *Why this bonus:* five Forge actions are exposed through a `rovo:mcp` module, so Claude, Cursor or VS Code can read the trace and mark links reviewed through the Atlassian Remote MCP Server; an agent skill in the repo tells coding agents when to call them.
+- *AI tools used:* Claude Code (code, tests, docs and video tooling). The app itself uses no AI model at runtime.
+- *Forge feedback:* UI Kit and KVS made a no-egress app easy, and Runs on Atlassian eligibility came for free. Rough edges: `forge register` needs `-s <developer space id> -y` in CI because the space prompt fails without a TTY, and Jira's changelog stores descriptions as wiki markup, so formatting-only edits look like text changes until you strip the markup.
+
 ---
 
 ## Inspiration
@@ -36,6 +43,17 @@ Safety-critical industries live on traceability. ISO 26262 for cars, IEC 62304 f
 - **What is a change?** Jira's changelog stores descriptions as wiki markup, so bolding "500 ms" looks like an edit. Markup is stripped before comparing.
 - **Not every link is a trace link.** "Blocks" and "Duplicate" links would drown the signal, so link types are configurable per project (localized names too).
 - **Links created after a change** must not inherit old changes: a trigger on link creation records both ends' current versions.
+
+## Testing instructions
+1. Install Tether with the installation link on a Jira Cloud site (company-managed or team-managed projects).
+2. Issue types: by default "Requirement" and "Story" are requirements, "Test" and "Test Case" are tests. If your project has no Test type, open the project page **Traceability** (project sidebar, Apps), click **Edit settings** (project admins) and add e.g. "Task" as a test type.
+3. Create a Story with the description "The system shall begin braking within 500 ms after an obstacle is detected." and a test issue "Bench test: braking latency". Link them with any link type except Blocks, Cloners or Duplicate (for example "relates to").
+4. On the test, open the **Traceability** panel (apps button next to the issue title): the link is up to date.
+5. Edit the Story's description and change 500 to 200. Within about a minute the link turns suspect on both issues, the panel shows `Description: "500" → "200" in "…"`, and Tether comments on the Story with an @mention of the test's assignee. Changing status or assignee, or only making text bold, does not do this.
+6. On the test, click **Reviewed, still valid**. The link is up to date again.
+7. The project page **Traceability** shows coverage, requirements without tests, tests that verify nothing, and suspect links at the top.
+8. With Rovo enabled: open Rovo Chat, pick the **Tether** agent and ask "Which links are suspect in <project key>?" or "If I change <issue key>, what must be re-verified?".
+9. MCP: connect an MCP client to the Atlassian Remote MCP Server for the site. Tether's tools (get-trace, impact-of-change, list-suspect-links, find-coverage-gaps, mark-link-reviewed) appear alongside Atlassian's.
 
 ## Accomplishments that we're proud of
 A trace that tells you when it's wrong, in the words of the requirement itself, and an MCP + skill combo that lets a coding agent notice that the spec moved before it writes the code.

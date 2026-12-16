@@ -17,7 +17,7 @@
  {
   "id": "04-suspect",
   "shot": "Suspect link on the test, reviewed",
-  "say": "On the test, the link is flagged suspect, with the exact change. The test engineer updates the test, then marks the link reviewed. Status changes, new assignees and bold text never trigger this. Only the words do."
+  "say": "On the test, the same link shows as suspect, with the exact change. Once the test engineer has checked the test against the new numbers, they mark the link reviewed, and it's back to up to date. Status changes, new assignees and bold text never trigger this. Only the words do."
  },
  {
   "id": "05-matrix",

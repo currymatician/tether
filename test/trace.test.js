@@ -83,6 +83,8 @@ test('what changed: values first, quoted exactly', () => {
   const lines = describeChange({ field: 'description', from: OLD, to: NEW });
   assert.equal(lines[0], 'Description: "500" → "200" in "The system shall begin braking within 200 ms after an obstacle is detected."');
   assert.match(lines[1], /Description: added "and visually\."/);
+  const one = describeChange({ field: 'description', from: 'Brake within 500 ms after an obstacle is detected and warn with an audible alert.', to: 'Brake within 200 ms after an obstacle is detected and warn with an audible and visual alert.' });
+  assert.deepEqual(one.map((l) => l.split(' in ')[0]), ['Description: "500" → "200"', 'Description: added "and visual"']);
   assert.deepEqual(describeChange({ field: 'summary', from: '', to: 'Brake' }), ['Summary added: "Brake"']);
   assert.equal(describeChanges(Array.from({ length: 9 }, (_, i) => ({ field: 'summary', from: `v${i}`, to: `v${i + 1}` })), 6).at(-1), '…and 3 more');
 });

@@ -47,6 +47,7 @@ function App() {
   if (!v) return error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : <Spinner label="Building the trace matrix" />;
   const c = v.coverage;
   const suspectKeys = new Set(v.suspect.flatMap((s) => [s.key, s.other.key]));
+  const suspectWith = (key) => v.suspect.flatMap((s) => (s.key === key ? [s.other.key] : s.other.key === key ? [s.key] : []));
   const rows = c.rows.filter((r) => (filter === 'gaps' ? !r.tests.length : filter === 'suspect' ? suspectKeys.has(r.key) : true));
 
   return (
@@ -103,7 +104,7 @@ function App() {
               { key: 'req', content: <Text><Text weight="medium">{r.key}</Text> {r.summary}</Text> },
               { key: 'status', content: <Lozenge>{r.status}</Lozenge> },
               { key: 'tests', content: r.tests.length ? <Text>{r.tests.join(', ')}</Text> : <Lozenge appearance="removed">No test</Lozenge> },
-              { key: 'flag', content: suspectKeys.has(r.key) ? <Lozenge appearance="moved">Suspect</Lozenge> : <Text> </Text> },
+              { key: 'flag', content: suspectKeys.has(r.key) ? <Lozenge appearance="moved">{`Suspect: ${suspectWith(r.key).join(', ')}`}</Lozenge> : <Text> </Text> },
             ],
           }))}
           emptyView={<Text>{c.total ? 'Nothing matches this filter.' : `No issues of type ${v.settings.requirementTypes.join(' or ')} in this project yet. Change the types in the settings below.`}</Text>}

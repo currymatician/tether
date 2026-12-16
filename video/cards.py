@@ -90,6 +90,28 @@ def mcp():
     return im
 
 
+def rovo():
+    """Slide for the Rovo agent: its real conversation starters and the action each one calls (from manifest.yml)."""
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    logo(d, 110, 70, 90)
+    d.text((230, 70), "Rovo agent “Tether”", font=font("segoeuib.ttf", 64), fill=INK)
+    d.text((112, 190), "Release questions in plain language. Each answer comes from the same trace engine as the panel, read as the asking user.", font=font("segoeui.ttf", 30), fill=SUB)
+    qa = [("Which trace links are suspect in this project?", "list-suspect-links"),
+          ("What changed in this requirement, and which tests does it affect?", "get-trace"),
+          ("Which requirements have no test?", "find-coverage-gaps"),
+          ("If I change this requirement, what has to be re-verified?", "impact-of-change")]
+    for i, (q, action) in enumerate(qa):
+        y = 290 + i * 150
+        d.rounded_rectangle([110, y, 1450, y + 104], radius=40, fill=PANEL, outline=LINE, width=3)
+        d.text((150, y + 30), q, font=font("segoeui.ttf", 38), fill=INK)
+        d.rounded_rectangle([1490, y + 22, 1810, y + 82], radius=30, fill=YELLOW)
+        tw = d.textlength(action, font=font("consola.ttf", 28))
+        d.text((1650 - tw / 2, y + 36), action, font=font("consola.ttf", 28), fill=BG)
+    d.text((110, 920), "Reviewing a link from chat (mark-link-reviewed) needs edit rights on one end, like the panel button.", font=font("segoeui.ttf", 30), fill=SUB)
+    return im
+
+
 def thumb(crop):
     """3:2 Devpost thumbnail: name and pitch, with the suspect-link panel."""
     im = Image.new("RGB", (1500, 1000), BG)
@@ -116,7 +138,7 @@ if __name__ == "__main__":
         thumb(tuple(int(v) for v in sys.argv[2].split(","))).save(out / "devpost-thumbnail-3x2.png")
         print("wrote", out / "devpost-thumbnail-3x2.png")
         sys.exit()
-    for seg, im in (("00-title", title()), ("07-mcp", mcp()), ("08-how", arch())):
+    for seg, im in (("00-title", title()), ("06-rovo", rovo()), ("07-mcp", mcp()), ("08-how", arch())):
         out = HERE / "shots" / seg
         out.mkdir(parents=True, exist_ok=True)
         im.save(out / "1.png")

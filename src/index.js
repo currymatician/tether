@@ -11,8 +11,12 @@ const PROJECT_KEY = /^[A-Z][A-Z0-9_]+$/;
 const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
 async function jira(as, path, init) {
-  const res = await as().requestJira(path, init);
-  if (!res.ok) throw new Error(`Jira answered ${res.status} for ${path}`);
+  let res = await as().requestJira(path, init);
+  if (res.status === 429 || res.status === 503) { // ponytail: one retry; add backoff if Jira throttles harder
+    await new Promise((r) => setTimeout(r, 1000));
+    res = await as().requestJira(path, init);
+  }
+  if (!res.ok) throw new Error(`Jira answered ${res.status} for ${String(path.value ?? path).split('?')[0]}`);
   return res.status === 204 ? null : res.json();
 }
 

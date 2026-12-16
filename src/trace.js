@@ -112,6 +112,18 @@ export function delta(before, after) {
   return { from: a.slice(p, a.length - s).join(' '), to: b.slice(p, b.length - s).join(' ') };
 }
 
+/** Word-level edits of one sentence, grouped into runs: [{ from, to }]. */
+function hunks(before, after) {
+  const out = [];
+  let cur = null;
+  for (const o of editScript(words(before), words(after))) {
+    if (o.op === '=') { cur = null; continue; }
+    if (!cur) out.push(cur = { from: [], to: [] });
+    (o.op === '-' ? cur.from : cur.to).push(o.t);
+  }
+  return out.map((h) => ({ from: h.from.join(' '), to: h.to.join(' ') }));
+}
+
 function editScript(a, b) {
   // ponytail: O(n*m) LCS; requirement texts are short, switch to Myers if descriptions grow to thousands of sentences
   const n = a.length, m = b.length;
@@ -140,12 +152,13 @@ export function describeChange(e) {
       const r = removed[0], a = added[0];
       const oneForOne = removed.length === 1 && added.length === 1; // a sentence swapped for another reads as a change
       if (r && a && (oneForOne || similarity(r, a) >= 0.3)) {
-        const d = delta(r, a);
-        const short = d.from.length <= 40 && d.to.length <= 40;
-        out.push({
+        const small = (d) => d.from.length <= 40 && d.to.length <= 40;
+        let parts = [delta(r, a)];
+        if (!small(parts[0])) parts = hunks(r, a); // "500 → 200" and "added 'and visual'" in one sentence
+        if (parts.length > 3 || !parts.every(small)) out.push({ num: /\d/.test(r + a), text: `${field} reworded: "${cut(a, 120)}"` });
+        else for (const d of parts) out.push({
           num: /\d/.test(d.from + d.to),
-          text: !short ? `${field} reworded: "${cut(a, 120)}"`
-            : !d.from ? `${field}: added "${d.to}" in "${cut(a, 100)}"`
+          text: !d.from ? `${field}: added "${d.to}" in "${cut(a, 100)}"`
             : !d.to ? `${field}: dropped "${d.from}" from "${cut(a, 100)}"`
             : `${field}: "${d.from}" → "${d.to}" in "${cut(a, 100)}"`,
         });

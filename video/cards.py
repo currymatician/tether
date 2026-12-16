@@ -131,7 +131,33 @@ def thumb(crop):
     return im
 
 
+def market():
+    """Marketplace assets: logo, banner and three highlights cropped from the captured shots."""
+    out = HERE.parent / "marketplace"
+    im = Image.new("RGBA", (144, 144), (0, 0, 0, 0))
+    logo(ImageDraw.Draw(im), 0, 0, 144)
+    im.save(out / "logo-144.png")
+    b = Image.new("RGB", (1120, 548), BG)
+    d = ImageDraw.Draw(b)
+    logo(d, 80, 150, 120)
+    d.text((230, 140), "Tether", font=font("segoeuib.ttf", 110), fill=INK)
+    d.text((84, 320), "Requirements traceability for Jira.", font=font("segoeui.ttf", 44), fill=INK)
+    d.text((84, 385), "Requirement changed? Linked tests turn suspect until reviewed.", font=font("segoeui.ttf", 30), fill=SUB)
+    b.save(out / "banner-1120x548.png")
+    for i, (shot, top) in enumerate([("04-suspect/1.png", 67), ("03-change/2.png", 420), ("05-matrix/1.png", 67)], 1):
+        sh = Image.open(HERE / "shots" / shot).convert("RGB").crop((384, top, 1920, 1080))
+        k = min(1840 / sh.width, 900 / sh.height)
+        sh = sh.resize((int(sh.width * k), int(sh.height * k)), Image.LANCZOS)
+        h = Image.new("RGB", (1840, 900), "white")
+        h.paste(sh, ((1840 - sh.width) // 2, 0))
+        h.save(out / f"highlight-{i}-1840x900.png")
+    print("wrote marketplace assets to", out)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["market"]:
+        market()
+        sys.exit()
     if sys.argv[1:2] == ["thumb"]:
         out = HERE.parent / "marketplace"
         out.mkdir(exist_ok=True)

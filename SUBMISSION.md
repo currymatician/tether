@@ -10,6 +10,7 @@
 **Video:** VIDEO LINK (upload `video/out/tether.mp4` to YouTube, public)
 **App ID:** ari:cloud:ecosystem::app/74593019-7741-4016-9774-018c94970a1a
 **Thumbnail:** marketplace/devpost-thumbnail-3x2.png
+**Marketplace listing:** https://marketplace.atlassian.com/apps/1094035967 (free; submitted 2026-12-16, pending Atlassian approval)
 
 ---
 
@@ -46,6 +47,6 @@ Traceability isn't a matrix you fill in once; it's a set of promises that break 
 - Baselines: freeze the trace at a release and diff against it.
 - Export of the matrix for audits (CSV / PDF).
 - Confluence specs as trace sources.
-- Marketplace listing.
+- Marketplace approval (listing submitted 2026-12-16).
 
 *Built with AI assistance (Claude Code); all code is in the linked repository.*
